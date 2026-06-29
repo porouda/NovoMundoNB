@@ -1,0 +1,36 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  
+  --color-bento-bg: #F0F2F5;
+  --color-bento-sidebar: #1A1C2E;
+  --color-bento-card: #FFFFFF;
+  --color-bento-primary: #2563EB;
+  --color-bento-accent: #10B981;
+  --color-bento-danger: #EF4444;
+  --color-bento-text-main: #1F2937;
+  --color-bento-text-muted: #6B7280;
+  --color-bento-border: #E5E7EB;
+}
+
+@layer base {
+  body {
+    @apply font-sans antialiased bg-bento-bg text-bento-text-main;
+  }
+}
+
+@layer components {
+  .bento-card {
+    @apply bg-bento-card rounded-[12px] p-5 border border-bento-border shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05)];
+  }
+  
+  .bento-sidebar-item {
+    @apply p-3 px-4 rounded-[12px] mb-2 text-[0.9rem] font-medium cursor-pointer flex items-center bg-white/5 transition-colors;
+  }
+  
+  .bento-sidebar-item.active {
+    @apply bg-bento-primary text-white;
+  }
+}

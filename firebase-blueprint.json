@@ -1,0 +1,44 @@
+{
+  "entities": {
+    "game": {
+      "title": "Game Session",
+      "description": "A specific game session with its own teams and state",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "pin": { "type": "string", "description": "Game PIN to join" },
+        "currentPhase": { "type": "number" },
+        "phase1Locked": { "type": "boolean" },
+        "phase2Locked": { "type": "boolean" },
+        "phase3Locked": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "pin", "currentPhase", "phase1Locked", "phase2Locked", "phase3Locked"]
+    },
+    "team": {
+      "title": "Team",
+      "description": "Data for a participating team",
+      "type": "object",
+      "properties": {
+        "gameId": { "type": "string" },
+        "pin": { "type": "string" },
+        "name": { "type": "string" },
+        "phase1Value": { "type": "number" },
+        "phase2Value": { "type": "number" },
+        "phase3Value": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["gameId", "pin", "name"]
+    }
+  },
+  "firestore": {
+    "games/{gameId}": {
+      "schema": "game",
+      "description": "Collection of game sessions"
+    },
+    "teams/{teamId}": {
+      "schema": "team",
+      "description": "Collection of participating teams across all games"
+    }
+  }
+}

@@ -1,0 +1,89 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: config
+// Document ID: game
+// Fields:
+//   - currentPhase: number (1, 2, or 3)
+//   - phase1Locked: boolean
+//   - phase2Locked: boolean
+//   - phase3Locked: boolean
+//
+// Collection: teams
+// Document ID: [teamId]
+// Fields:
+//   - pin: string (4 digits)
+//   - name: string
+//   - phase1Value: number (optional)
+//   - phase2Value: number (optional)
+//   - phase3Value: number (optional)
+//   - updatedAt: timestamp
+//
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (request.auth.token.email == "northbrasil@northbrasil.com.br" && request.auth.token.email_verified == true);
+    }
+
+    function isValidTeam(data) {
+      return data.keys().hasAll(['pin', 'name']) &&
+             data.pin is string && data.pin.size() == 4 &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 50;
+    }
+
+    function isPhaseLocked(phase, gameId) {
+      let gameConfig = get(/databases/$(database)/documents/games/$(gameId)).data;
+      return (phase == 1 && gameConfig.phase1Locked) ||
+             (phase == 2 && gameConfig.phase2Locked) ||
+             (phase == 3 && gameConfig.phase3Locked);
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /games/{gameId} {
+      allow read: if true; // Everyone needs to see game state
+      allow write: if isAdmin();
+    }
+
+    match /teams/{teamId} {
+      // Admin can do everything
+      allow read, write: if isAdmin();
+
+      // Public can read teams (for slides and participant view)
+      allow read: if true;
+      
+      // Allow teams to register
+      allow create: if true; 
+
+      allow update: if 
+        // Only allow updating phase values if NOT locked
+        (
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phase1Value', 'updatedAt']) && !isPhaseLocked(1, resource.data.gameId)) ||
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phase2Value', 'updatedAt']) && !isPhaseLocked(2, resource.data.gameId)) ||
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phase3Value', 'updatedAt']) && !isPhaseLocked(3, resource.data.gameId))
+        );
+    }
+
+    // Legacy support for old config path if still used
+    match /config/game {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

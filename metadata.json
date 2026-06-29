@@ -1,0 +1,6 @@
+{
+  "name": "Novo Mundo",
+  "description": "Jogo corporativo com 3 fases de entrada de valores, painel administrativo em tempo real e modo apresentação com gráficos animados.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
